@@ -1,0 +1,31 @@
+artifacts = ["/app/data/interpreter/evaluator.py", "/app/data/interpreter/parser.py", "/app/data/interpreter/environment.py", "/app/data/interpreter/run.py"]
+
+[task]
+name = "local/minilang-interpreter-fix"
+description = "Debug and repair a buggy tree-walking interpreter containing multiple semantic defects — diagnosed solely from incorrect program outputs — by fixing the source in-place under /app/data/interpreter/."
+
+[metadata]
+category = "Software Engineering"
+subcategory = "Compilers Interpreters and programming languages"
+task_objective = ["debug"]
+artifact_type = ["codebase"]
+expert_time_estimate_hours = 5
+difficulty_explanation = "The task presents a synthetic interpreter and language specification built for this benchmark, with no online reference or memorizable pattern. The agent has only the spec and the buggy source code — no pre-built test runner or labeled test programs. To discover defects, the agent must write its own MiniLang probing programs, observe the interpreter's silently incorrect output, hypothesize root causes, and iteratively fix without regression. Defects span: let-binding immutability, closure-per-iteration capture in for-let vs for-var loops, operator associativity (exponentiation), short-circuit evaluation, variable-shadow assignment resolution, recursion-depth boundary, truthiness rules, boolean string representation, arithmetic edge cases (modulo sign, division-by-zero, negative exponent, exact large-integer arithmetic without float precision loss), type checking (bool vs int distinction, type mismatch errors), arity checking, and undefined variable errors. Each fix must be precisely scoped to avoid regressing other behavior. This mirrors language runtime and compiler engineers diagnosing semantic correctness bugs from test output discrepancies, with no hints about which features are broken."
+solution_explanation = "Study the language specification and interpreter source. Write probing MiniLang programs to exercise each language feature and compare the interpreter's output against expected behavior from the spec. Fix each defect: (1) let immutability — environment.assign must reject reassignment of immutable bindings; (2) for-let per-iteration closure — create a fresh binding per iteration for let loops; (3) right-associative ** in parser; (4) short-circuit and/or using spec falsy set; (5) assignment resolution to nearest enclosing scope; (6) recursion depth boundary > instead of >=; (7) truthiness using spec falsy set (nil/false/0 only); (8) division/modulo by zero raise RuntimeError; (9) modulo sign-of-dividend; (10) negative exponent raises RuntimeError; (11) arity checking; (12) type-distinct equality and arithmetic type guard using exact type check to exclude Python bool subclassing int; (13) exact large-integer division and modulo avoiding float precision loss. Verify by running probing programs after each fix."
+verification_explanation = "The verifier imports run_program from the agent-corrected interpreter at /app/data/interpreter/run.py and runs pytest assertions against a withheld test suite. Tests cover: for-let/for-var closure semantics, right-associative exponentiation, short-circuit and/or with division-by-zero on skipped branches, shadow-variable assignment across scopes, recursion at exactly 200 and 201 frames, let immutability and reassignment errors, arity checking, truthiness (empty string, nil, zero), boolean string representation, >= operator, negative modulo sign-of-dividend, negative exponent errors, type mismatch errors, division/modulo by zero on live branches, undefined variable read and assignment, calling non-function values, and bool-int type distinction in equality. Each test asserts exact string match on program output or pytest.raises on expected errors. Reward is 1.0 only when all tests pass."
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []

@@ -1,0 +1,25 @@
+artifacts = ["/app/data/interpreter/evaluator.py", "/app/data/interpreter/parser.py", "/app/data/interpreter/environment.py", "/app/data/interpreter/run.py"]
+
+[task]
+name = "local/minilang-repair-06"
+description = "Repair the MiniLang interpreter so it conforms to the supplied language specification."
+
+[metadata]
+family = "minilang-repair"
+instance_id = "06"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []
